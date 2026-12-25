@@ -29,11 +29,15 @@ impl<T, K: Ord + Clone> PageCache<T, K> {
         self.entries.get(page)
     }
 
-    pub(super) fn get(&mut self, page: &K) -> Option<&T> {
+    pub(super) fn touch(&mut self, page: &K) {
         if self.entries.contains_key(page) {
             self.order.retain(|entry| entry != page);
             self.order.push_back(page.clone());
         }
+    }
+
+    pub(super) fn get(&mut self, page: &K) -> Option<&T> {
+        self.touch(page);
         self.entries.get(page)
     }
 
@@ -45,12 +49,21 @@ impl<T, K: Ord + Clone> PageCache<T, K> {
     }
 
     pub(super) fn insert(&mut self, page: K, value: T) -> Vec<T> {
+        self.insert_preserving(page, value, |_| false)
+    }
+
+    pub(super) fn insert_preserving(
+        &mut self,
+        page: K,
+        value: T,
+        keep: impl Fn(&K) -> bool,
+    ) -> Vec<T> {
         let mut evicted = Vec::new();
         if let Some(old) = self.take(&page) {
             evicted.push(old);
         }
         let bytes = (self.measure)(&value);
-        if bytes > self.byte_limit || self.capacity == 0 {
+        if self.capacity == 0 || (bytes > self.byte_limit && !keep(&page)) {
             evicted.push(value);
             return evicted;
         }
@@ -58,7 +71,10 @@ impl<T, K: Ord + Clone> PageCache<T, K> {
         self.entries.insert(page.clone(), value);
         self.order.push_back(page);
         while self.order.len() > self.capacity || self.bytes > self.byte_limit {
-            if let Some(oldest) = self.order.pop_front()
+            let Some(victim) = self.order.iter().position(|entry| !keep(entry)) else {
+                break;
+            };
+            if let Some(oldest) = self.order.remove(victim)
                 && let Some(old) = self.entries.remove(&oldest)
             {
                 self.bytes -= (self.measure)(&old);
@@ -150,5 +166,30 @@ mod tests {
         assert!(cache.contains_key(&2));
         cache.remove_where(|_| true);
         assert_eq!(cache.bytes, 0);
+    }
+
+    #[test]
+    fn insert_preserving_evicts_unpinned_entries_and_keeps_pinned_ones() {
+        let mut cache = PageCache::new(4, 10, |value: &Vec<u8>| value.len());
+        cache.insert(0, vec![0; 4]);
+        cache.insert(1, vec![1; 4]);
+        let evicted = cache.insert_preserving(2, vec![2; 4], |page| *page == 0);
+        assert_eq!(evicted, vec![vec![1; 4]]);
+        assert!(cache.contains_key(&0));
+        assert!(!cache.contains_key(&1));
+        assert!(cache.contains_key(&2));
+
+        let evicted = cache.insert_preserving(3, vec![3; 6], |page| *page == 0 || *page == 2);
+        assert_eq!(evicted, vec![vec![3; 6]]);
+        assert!(cache.contains_key(&0));
+        assert!(cache.contains_key(&2));
+        assert!(!cache.contains_key(&3));
+
+        let evicted =
+            cache.insert_preserving(3, vec![3; 6], |page| *page == 0 || *page == 2 || *page == 3);
+        assert!(evicted.is_empty());
+        assert!(cache.contains_key(&0));
+        assert!(cache.contains_key(&2));
+        assert!(cache.contains_key(&3));
     }
 }
