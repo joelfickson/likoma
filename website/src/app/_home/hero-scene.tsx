@@ -208,7 +208,7 @@ export function HeroScene() {
             <span className="cite">p. 4, 12.2</span>
           </p>
         </div>
-        <span className="tag">Agent panel preview, in development</span>
+        <span className="tag">Agent panel preview</span>
       </aside>
     </figure>
   );

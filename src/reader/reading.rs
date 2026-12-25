@@ -41,7 +41,7 @@ impl Reader {
         }
         let image = self.image.as_ref()?;
         let scale = image.zoom_percent / 100.0 * 96.0 / 72.0;
-        (scale > 0.0).then(|| (image.width / scale, image.height / scale))
+        (scale > 0.0).then_some((image.width / scale, image.height / scale))
     }
 
     pub(super) fn fit_page_now(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {

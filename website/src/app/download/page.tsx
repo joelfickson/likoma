@@ -8,6 +8,7 @@ import {
   latestDownloadUrl,
   PLATFORM_ASSETS,
   type Platform,
+  REPO_URL,
 } from "@/lib/site";
 import { type BuildRow, BuildRows } from "./_components/build-rows";
 import { InstallSteps } from "./_components/install-steps";
@@ -100,9 +101,7 @@ function SourceCommands() {
   return (
     <div className="source-commands">
       <h3>Clone</h3>
-      <pre>
-        {"git clone https://github.com/joentrust/likoma.git\ncd likoma"}
-      </pre>
+      <pre>{`git clone ${REPO_URL}.git\ncd likoma`}</pre>
       <h3>Run</h3>
       <pre>{"uv run scripts/setup_pdfium.py\ncargo run --release"}</pre>
       <h3>Package a macOS app</h3>
@@ -157,9 +156,9 @@ export default async function DownloadPage() {
               Two minutes, <em>no installer.</em>
             </h2>
             <p>
-              Current builds are not yet signed and notarized, so your system
-              asks you to confirm the first launch. After that, it opens like
-              any other app.
+              macOS builds are signed and notarized by Apple, so they open
+              directly. Windows builds are not yet code signed, so Windows
+              SmartScreen asks you to confirm the first launch.
             </p>
           </div>
           <InstallSteps
@@ -180,15 +179,8 @@ export default async function DownloadPage() {
                   </li>
                   <li>
                     <span>
-                      Open it. This build is not notarized, so macOS blocks the
-                      first launch.
-                    </span>
-                  </li>
-                  <li>
-                    <span>
-                      Open <b>System Settings</b>, go to{" "}
-                      <b>Privacy and Security</b>, and click <b>Open Anyway</b>{" "}
-                      next to the Likoma message.
+                      Open <b>Likoma</b>. macOS builds are Developer ID signed
+                      and Apple-notarized, so it launches directly.
                     </span>
                   </li>
                 </ol>

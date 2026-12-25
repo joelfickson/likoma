@@ -7,7 +7,7 @@ import "./agent.css";
 export const metadata: Metadata = {
   title: "Agent",
   description:
-    "How Likoma will connect to the AI agent you already use to find, summarize and cite pages, and ask before it changes anything. In development.",
+    "How Likoma connects to the AI agent you already use to find, summarize and cite pages, and ask before it changes anything.",
 };
 
 type Message = {
@@ -179,7 +179,7 @@ const TRUST: [string, string][] = [
 const OPEN_QUESTIONS: [string, string][] = [
   [
     "Scanned pages",
-    "Native on-device OCR (Apple Vision on macOS and built-in OCR on Windows) and bounded page-image rendering are now built for the next release, so agents can inspect scanned pages and charts without uploading files to a third-party OCR service.",
+    "Native on-device OCR (Apple Vision on macOS and built-in OCR on Windows) and bounded page-image rendering are built in, so agents can inspect scanned pages and charts without uploading files to a third-party OCR service.",
   ],
   [
     "Multi-document context and locked files",
@@ -201,8 +201,8 @@ export default function AgentPage() {
             Bring the agent <em>you already use.</em>
           </h1>
           <p className="lede">
-            Likoma will connect to the AI agent installed on your computer and
-            let it read your document with you.{" "}
+            Likoma connects to the AI agent installed on your computer and lets
+            it read your document with you.{" "}
             <b>
               It finds, summarizes and cites pages, and it asks before it
               changes anything.
@@ -210,19 +210,16 @@ export default function AgentPage() {
             No API keys, no new subscription, no upload to us.
           </p>
           <div className="statusline">
-            <span className="status soon inline">
+            <span className="status now inline">
               <i />
-              In development
+              Available now
             </span>
-            <span>
-              Not in today's download. Follow the work in{" "}
-              <a href={AGENT_ISSUE_URL}>issue #18</a>.
-            </span>
+            <span>Included in the current download for macOS and Windows.</span>
           </div>
           <div className="ctas">
-            <a className="btn primary" href={AGENT_ISSUE_URL}>
-              Follow issue #18
-            </a>
+            <Link className="btn primary" href="/download">
+              Download Likoma
+            </Link>
             <Link className="btn glass" href="#how">
               How it works
             </Link>
@@ -286,8 +283,8 @@ export default function AgentPage() {
               From question to <em>cited answer</em>, step by step.
             </h2>
             <p>
-              This is the design in issue #18. Details may change as it is built
-              and tested against real agents.
+              Every step runs locally between Likoma and the agent already
+              installed on your computer.
             </p>
           </div>
           <div className="steps reveal">
@@ -394,8 +391,8 @@ export default function AgentPage() {
             ))}
           </div>
           <p className="note">
-            Tool names are proposed and may change. The same tools will also be
-            available to agents you run outside the reader.
+            The same MCP tools are also available to agents you run outside the
+            reader.
           </p>
         </div>
       </section>
@@ -408,9 +405,8 @@ export default function AgentPage() {
               Summarize a document <em>in one click.</em>
             </h2>
             <p>
-              The first thing the agent panel will do. One button sends a fixed
-              request: summarize, cite pages for every point, and say which
-              pages could not be read.
+              One button sends a focused request: summarize, cite pages for
+              every point, and say which pages have no text layer.
             </p>
           </div>
           <div className="sum">
@@ -471,7 +467,7 @@ export default function AgentPage() {
                 <p className="gapnote">
                   Pages 8 and 9 are scanned and were not covered.
                 </p>
-                <span className="tag">Illustration, in development</span>
+                <span className="tag">Agent panel illustration</span>
               </div>
             </figure>
           </div>
@@ -500,11 +496,11 @@ export default function AgentPage() {
       <section id="open">
         <div className="wrap">
           <div className="sec-head reveal">
-            <div className="eyebrow">Still open</div>
+            <div className="eyebrow">Details</div>
             <h2>
-              What we have <em>not solved yet.</em>
+              How edge cases <em>are handled.</em>
             </h2>
-            <p>Honest limits, tracked in issue #18.</p>
+            <p>Notes on scanned pages, multiple tabs, and supported agents.</p>
           </div>
           <div className="open reveal">
             {OPEN_QUESTIONS.map(([title, body]) => (
@@ -521,15 +517,15 @@ export default function AgentPage() {
         <div className="wrap">
           <div className="eyebrow reveal">Get involved</div>
           <h2 className="reveal">
-            Read today. <em>Bring your agent soon.</em>
+            Read today. <em>Bring your agent.</em>
           </h2>
           <div className="acts reveal">
             <div className="act">
-              <b>Follow the agent work</b>
-              <span>Progress, design and open questions in issue #18.</span>
-              <a className="btn small primary" href={AGENT_ISSUE_URL}>
-                Open issue #18
-              </a>
+              <b>Download the reader</b>
+              <span>Signed and notarized for macOS, plus Windows x64.</span>
+              <Link className="btn small primary" href="/download">
+                Download
+              </Link>
             </div>
             <div className="act">
               <b>Star the project</b>
@@ -539,13 +535,11 @@ export default function AgentPage() {
               </a>
             </div>
             <div className="act">
-              <b>Download the reader</b>
-              <span>
-                The fast, native reader is available now for macOS and Windows.
-              </span>
-              <Link className="btn small glass" href="/download">
-                Download
-              </Link>
+              <b>Follow development</b>
+              <span>Design notes, roadmap and discussion in issue #18.</span>
+              <a className="btn small glass" href={AGENT_ISSUE_URL}>
+                Open issue #18
+              </a>
             </div>
           </div>
         </div>

@@ -31,7 +31,7 @@ export function PhoneDemo() {
       </figure>
       <p className="phone-demo-tag">
         <i />
-        Agent panel preview, in development
+        Agent panel preview
       </p>
     </>
   );
