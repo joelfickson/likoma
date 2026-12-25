@@ -14,7 +14,7 @@ type MenuLink = {
 
 const LINKS: MenuLink[] = [
   { href: "/", label: "Home" },
-  { href: "/agent", label: "Agent", note: "In development" },
+  { href: "/agent", label: "Agent" },
   { href: "/changelog", label: "Changelog" },
   { href: "/privacy", label: "Privacy" },
 ];

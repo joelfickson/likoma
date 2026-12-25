@@ -2,12 +2,7 @@ import Link from "next/link";
 import { DownloadButton } from "@/components/download-button";
 import { type FeatureStatus, StatusLabel } from "@/components/status-label";
 import { getLatestRelease } from "@/lib/github";
-import {
-  AGENT_ISSUE_URL,
-  latestDownloadUrl,
-  PLATFORM_ASSETS,
-  REPO_URL,
-} from "@/lib/site";
+import { latestDownloadUrl, PLATFORM_ASSETS, REPO_URL } from "@/lib/site";
 import { AgentStage } from "./_home/agent-stage";
 import { HeroScene } from "./_home/hero-scene";
 import { PhoneDemo } from "./_home/phone-demo";
@@ -38,27 +33,27 @@ const FEATURES: Feature[] = [
   {
     title: "Search the whole document",
     body: "Matches across line breaks and accents, with every result listed by page and highlighted in place.",
-    status: "next",
+    status: "now",
   },
   {
     title: "Fill and sign",
     body: "Tick AcroForm checkboxes directly on the page, place vector checkmarks, crosses, circles, inline text and today's date, and reuse saved signatures.",
-    status: "next",
+    status: "now",
   },
   {
     title: "Annotations, notes and permanent redaction",
     body: "Highlight, draw, stamp, attach sticky notes, remove existing PDF annotations, or permanently strip redacted text and pixels.",
-    status: "next",
+    status: "now",
   },
   {
     title: "Organize, combine and unlock",
     body: "Reorder, rotate, insert, delete and extract pages, combine PDFs, export images or flattened copies, and open password-protected files.",
-    status: "next",
+    status: "now",
   },
   {
     title: "Open from Finder and resume",
     body: "Open With and double-click open straight into tabs, and recent files reopen on the page and zoom you left them at.",
-    status: "next",
+    status: "now",
   },
 ];
 
@@ -112,7 +107,7 @@ const FAQ = [
   ["Is it free?", "Yes. Likoma is free and open source under the MIT license."],
   [
     "Can it read scanned PDFs?",
-    "Yes in the next release. Likoma uses native on-device OCR (Apple Vision on macOS and built-in OCR on Windows) plus bounded page-image rendering so agents can inspect charts, diagrams and scanned pages.",
+    "Yes. Likoma uses native on-device OCR (Apple Vision on macOS and built-in OCR on Windows) plus bounded page-image rendering so agents can inspect charts, diagrams and scanned pages.",
   ],
 ];
 
@@ -131,7 +126,7 @@ export default async function HomePage() {
           </h1>
           <p className="lede">
             A fast, native reader built in Rust.{" "}
-            <b>Next, the AI agents you already use will read alongside you:</b>{" "}
+            <b>The AI agents you already use read alongside you:</b>{" "}
             summarizing, finding and citing pages, and highlighting what
             matters, right on the page.
           </p>
@@ -194,10 +189,10 @@ export default async function HomePage() {
               tools for your document, and keeps you in control of every change.
             </p>
             <p className="issue-link">
-              <a className="status soon" href={AGENT_ISSUE_URL}>
+              <Link className="status now" href="/agent">
                 <i />
-                In development, follow issue #18
-              </a>
+                Available in {latest.tag}
+              </Link>
             </p>
           </div>
           <AgentStage />
@@ -353,7 +348,7 @@ export default async function HomePage() {
         <div className="wrap">
           <div className="eyebrow reveal">Download</div>
           <h2 className="reveal">
-            Start reading. The agent is <em>on its way.</em>
+            Start reading <em>with your agent.</em>
           </h2>
           <div className="dl-rows reveal">
             <div className="dl">
@@ -388,9 +383,9 @@ export default async function HomePage() {
             </div>
           </div>
           <p className="honest">
-            Current builds are not yet signed for every platform. On first
-            launch, macOS may ask you to allow the app in Privacy and Security,
-            and Windows SmartScreen may ask you to confirm.{" "}
+            macOS builds are signed and notarized by Apple. Windows builds are
+            not yet code signed, so Windows SmartScreen may ask you to confirm
+            on first launch.{" "}
             <Link href="/download">Install steps and checksums</Link>.
           </p>
         </div>
