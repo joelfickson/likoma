@@ -75,11 +75,10 @@ impl Reader {
             .when_some(self.tabs.current(), |canvas, tab| {
                 canvas.track_scroll(&tab.scroll)
             })
-            .on_scroll_wheel(cx.listener(|this, _, _, cx| {
+            .on_scroll_wheel(cx.listener(|this, _, _, _| {
                 if let Some(tab) = this.tabs.current_mut() {
                     tab.follow_scroll = true;
                 }
-                cx.notify();
             }))
             .child(
                 div()
