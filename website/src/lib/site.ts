@@ -1,3 +1,9 @@
+export const SITE_NAME = "Likoma";
+export const SITE_URL = "https://www.likoma.app";
+export const SITE_TITLE = "Likoma, the PDF reader that reads with you";
+export const SITE_DESCRIPTION =
+  "A fast, native PDF reader for macOS and Windows built in Rust. The AI agents you already use read alongside you: summarizing, citing pages, and highlighting what matters.";
+
 export const REPO_SLUG = "joelfickson/likoma";
 export const REPO_URL = `https://github.com/${REPO_SLUG}`;
 export const RELEASES_URL = `${REPO_URL}/releases`;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { formatDate, formatMegabytes } from "@/lib/format";
 import { getLatestRelease, getReleases, type Release } from "@/lib/github";
+import { pageMetadata } from "@/lib/metadata";
 import {
   CHECKSUMS_ASSET,
   isPlatformAsset,
@@ -15,11 +16,12 @@ import { InstallSteps } from "./_components/install-steps";
 import { PlatformCta } from "./_components/platform-cta";
 import "./download.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Download",
   description:
     "Download Likoma for macOS on Apple silicon or Intel, or Windows x64. Install steps, checksums and earlier versions.",
-};
+  path: "/download",
+});
 
 const PLATFORM_LABELS: Record<Platform, { system: string; variant: string }> = {
   "macos-arm64": { system: "macOS", variant: "Apple silicon" },

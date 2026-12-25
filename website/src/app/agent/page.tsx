@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { pageMetadata } from "@/lib/metadata";
 import { AGENT_ISSUE_URL, REPO_URL } from "@/lib/site";
 import "./agent.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Agent",
   description:
     "How Likoma connects to the AI agent you already use to find, summarize and cite pages, and ask before it changes anything.",
-};
+  path: "/agent",
+});
 
 type Message = {
   direction: "r" | "l";
