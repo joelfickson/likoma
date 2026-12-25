@@ -216,14 +216,14 @@ header.nav {
   width: 24px;
   height: 24px;
 }
-.nav nav {
+.nav .inner > nav {
   display: flex;
   gap: 22px;
   margin-left: auto;
   font-size: 14px;
   color: var(--muted);
 }
-.nav nav a:hover {
+.nav .inner > nav a:hover {
   color: var(--ink);
 }
 .btn {
@@ -384,7 +384,7 @@ footer a:hover {
   filter: none;
 }
 
-.nav nav a[aria-current="page"] {
+.nav .inner > nav a[aria-current="page"] {
   color: var(--ink);
 }
 .skip {
@@ -408,7 +408,7 @@ summary:focus-visible {
   border-radius: 6px;
 }
 @media (max-width: 980px) {
-  .nav nav {
+  .nav .inner > nav {
     display: none;
   }
 }
@@ -465,9 +465,7 @@ summary:focus-visible {
   display: flex;
   flex-direction: column;
   padding: 12px 12px max(24px, env(safe-area-inset-bottom));
-  background: rgba(242, 238, 229, 0.72);
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  background: var(--bg);
   overflow-y: auto;
 }
 .menu-bar {
@@ -487,17 +485,22 @@ summary:focus-visible {
   min-height: var(--tap);
 }
 .menu-sheet nav {
-  margin-top: 28px;
+  margin: 28px 0 0;
   padding: 0 8px;
+  width: 100%;
   display: flex;
   flex-direction: column;
+  gap: 0;
+  color: var(--ink);
 }
 .menu-sheet nav a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
   min-height: 64px;
   border-bottom: 1px solid var(--hair);
+  color: var(--ink);
   font-size: 28px;
   font-weight: 300;
   letter-spacing: -0.03em;

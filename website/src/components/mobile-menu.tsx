@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { latestDownloadUrl, PLATFORM_ASSETS, REPO_URL } from "@/lib/site";
 import { BrandMark } from "./brand-mark";
 
@@ -70,65 +71,67 @@ export function MobileMenu() {
           <path d="M3 6h14M3 10h14M3 14h14" />
         </svg>
       </button>
-      {open && (
-        <div
-          className="menu-sheet"
-          id={sheetId}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu"
-        >
-          <div className="menu-bar">
-            <Link className="brand" href="/" onClick={() => setOpen(false)}>
-              <BrandMark />
-              Likoma
-            </Link>
-            <button
-              type="button"
-              className="menu-toggle"
-              aria-label="Close menu"
-              onClick={() => setOpen(false)}
-            >
-              <svg viewBox="0 0 20 20" aria-hidden="true">
-                <path d="M5 5l10 10M15 5L5 15" />
-              </svg>
-            </button>
-          </div>
-          <nav aria-label="Menu">
-            {LINKS.map((link, index) => (
-              <Link
-                key={link.href}
-                ref={index === 0 ? firstLink : undefined}
-                href={link.href}
-                aria-current={pathname === link.href ? "page" : undefined}
+      {open &&
+        createPortal(
+          <div
+            className="menu-sheet"
+            id={sheetId}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+          >
+            <div className="menu-bar">
+              <Link className="brand" href="/" onClick={() => setOpen(false)}>
+                <BrandMark />
+                Likoma
+              </Link>
+              <button
+                type="button"
+                className="menu-toggle"
+                aria-label="Close menu"
                 onClick={() => setOpen(false)}
               >
-                {link.label}
-                {link.note && <small>{link.note}</small>}
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M5 5l10 10M15 5L5 15" />
+                </svg>
+              </button>
+            </div>
+            <nav aria-label="Menu">
+              {LINKS.map((link, index) => (
+                <Link
+                  key={link.href}
+                  ref={index === 0 ? firstLink : undefined}
+                  href={link.href}
+                  aria-current={pathname === link.href ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                >
+                  {link.label}
+                  {link.note && <small>{link.note}</small>}
+                </Link>
+              ))}
+              <a href={REPO_URL}>
+                GitHub
+                <small>Source</small>
+              </a>
+            </nav>
+            <div className="menu-cta">
+              <a
+                className="btn primary"
+                href={latestDownloadUrl(PLATFORM_ASSETS["macos-arm64"])}
+              >
+                Download for Mac
+              </a>
+              <Link
+                className="btn glass"
+                href="/download"
+                onClick={() => setOpen(false)}
+              >
+                All downloads
               </Link>
-            ))}
-            <a href={REPO_URL}>
-              GitHub
-              <small>Source</small>
-            </a>
-          </nav>
-          <div className="menu-cta">
-            <a
-              className="btn primary"
-              href={latestDownloadUrl(PLATFORM_ASSETS["macos-arm64"])}
-            >
-              Download for Mac
-            </a>
-            <Link
-              className="btn glass"
-              href="/download"
-              onClick={() => setOpen(false)}
-            >
-              All downloads
-            </Link>
-          </div>
-        </div>
-      )}
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
