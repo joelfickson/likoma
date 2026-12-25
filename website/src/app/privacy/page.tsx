@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { StatusLabel } from "@/components/status-label";
+import { pageMetadata } from "@/lib/metadata";
 import { AGENT_ISSUE_URL, ISSUES_URL, REPO_URL } from "@/lib/site";
 import "./privacy.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy",
   description:
     "How Likoma handles your data: no account, no tracking, no uploads, a short local list of recent files you can clear, and an update check you can turn off.",
-};
+  path: "/privacy",
+});
 
 const PROMISES = [
   [

@@ -7,6 +7,7 @@ import {
   getUnreleased,
   type Release,
 } from "@/lib/github";
+import { pageMetadata } from "@/lib/metadata";
 import { RELEASES_URL, REPO_URL } from "@/lib/site";
 import {
   VersionIndex,
@@ -14,11 +15,12 @@ import {
 } from "./_components/version-index";
 import "./changelog.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Changelog",
   description:
     "Every Likoma release and the changes merged since, generated from GitHub.",
-};
+  path: "/changelog",
+});
 
 const UNRELEASED_ID = "unreleased";
 

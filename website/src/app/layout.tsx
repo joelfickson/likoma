@@ -4,6 +4,7 @@ import { LightField } from "@/components/light-field";
 import { RevealObserver } from "@/components/reveal-observer";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { rootMetadata } from "@/lib/metadata";
 import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
@@ -12,14 +13,7 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Likoma, the PDF reader that reads with you",
-    template: "%s | Likoma",
-  },
-  description:
-    "A fast, native PDF reader for macOS and Windows built in Rust. Next, the AI agents you already use will read alongside you.",
-};
+export const metadata: Metadata = rootMetadata();
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
