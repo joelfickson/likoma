@@ -101,24 +101,33 @@ impl Reader {
         }
     }
 
-    pub(super) fn focus_page(&mut self, page: usize, window: &mut Window) {
+    fn select_page(&mut self, page: usize) -> bool {
         let Some(tab) = self.tabs.current() else {
-            return;
+            return false;
         };
         if page == tab.page || page >= tab.count {
-            return;
+            return false;
         }
-        self.cancel_request(window);
         if let Some(tab) = self.tabs.current_mut() {
             tab.page = page;
             tab.error = None;
             tab.sidebar_scroll
                 .scroll_to_item(page, ScrollStrategy::Center);
         }
-        self.request(window);
+        self.page_bounds.set(gpui::Bounds::default());
+        self.text = None;
+        self.last_request = None;
+        self.busy = false;
+        true
     }
 
-    fn follow_scroll(&mut self, column: &Column, window: &mut Window) {
+    pub(super) fn focus_page(&mut self, page: usize, window: &mut Window) {
+        if self.select_page(page) {
+            self.request(window);
+        }
+    }
+
+    fn follow_scroll(&mut self, column: &Column, window: &Window) {
         let Some(tab) = self.tabs.current_mut() else {
             return;
         };
@@ -132,7 +141,7 @@ impl Reader {
         let (top, height) = self.viewport(window);
         let page = column.dominant(top, height);
         if !dragging {
-            self.focus_page(page, window);
+            self.select_page(page);
         }
     }
 
@@ -214,9 +223,12 @@ impl Reader {
         let nearby: Vec<usize> = match &column {
             Some(column) => {
                 let (top, height) = self.viewport(window);
-                column
-                    .around(top, height)
+                let visible = column.visible(top, height);
+                let around = column.around(top, height);
+                visible
+                    .clone()
                     .filter(|page| *page != tab.page)
+                    .chain(around.filter(|page| *page != tab.page && !visible.contains(page)))
                     .collect()
             }
             None => Vec::new(),
@@ -272,16 +284,18 @@ impl Reader {
         if self.text.is_none() {
             self.text = self.texts.get(&text_key).cloned();
         }
-        if self.image_key.as_ref() != Some(&view)
-            && let Some(image) = self.pages.take(&view)
-        {
-            self.cache_current_page(window);
-            self.image = Some(image);
-            self.image_key = Some(view.clone());
-            if let Some(tab) = self.tabs.current_mut()
-                && let Some(offset) = tab.restore_scroll.take()
-            {
-                tab.scroll.set_offset(offset);
+        if self.image_key.as_ref() != Some(&view) {
+            if let Some(image) = self.pages.take(&view) {
+                self.cache_current_page(window);
+                self.image = Some(image);
+                self.image_key = Some(view.clone());
+                if let Some(tab) = self.tabs.current_mut()
+                    && let Some(offset) = tab.restore_scroll.take()
+                {
+                    tab.scroll.set_offset(offset);
+                }
+            } else {
+                self.cache_current_page(window);
             }
         }
         self.reveal_anchor();

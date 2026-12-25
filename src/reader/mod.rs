@@ -214,7 +214,7 @@ impl Reader {
             sidebar: true,
             image: None,
             image_key: None,
-            pages: PageCache::new(8, 64 * 1024 * 1024, PageImage::byte_len),
+            pages: PageCache::new(16, 256 * 1024 * 1024, PageImage::byte_len),
             thumbnails: PageCache::new(64, 16 * 1024 * 1024, PageImage::byte_len),
             texts: PageCache::new(TEXT_PAGES, 16 * 1024 * 1024, |text| match text {
                 Ok(text) => text.byte_len(),
@@ -453,6 +453,35 @@ impl Reader {
         }
     }
 
+    fn pinned_views(&self, window: &Window) -> Option<(u64, Option<u32>, u32, Range<usize>)> {
+        let tab = self.tabs.current()?;
+        let scale = (window.scale_factor() * 100.0).round() as u32;
+        let range = match tab.column.as_ref().filter(|_| self.continuous()) {
+            Some(column) => {
+                let (top, height) = self.viewport(window);
+                column.visible(top, height)
+            }
+            None => tab.page..tab.page + 1,
+        };
+        Some((tab.session, tab.zoom, scale, range))
+    }
+
+    fn store_page(&mut self, key: ViewKey, image: PageImage, window: &mut Window) {
+        let pinned = self.pinned_views(window);
+        for old in self.pages.insert_preserving(key, image, |entry| {
+            pinned
+                .as_ref()
+                .is_some_and(|(session, zoom, scale, range)| {
+                    entry.session == *session
+                        && entry.zoom == *zoom
+                        && entry.scale == *scale
+                        && range.contains(&entry.page)
+                })
+        }) {
+            old.release(window);
+        }
+    }
+
     fn keep_nearby(&mut self, event: Event, window: &mut Window, cx: &mut Context<Self>) {
         let open = |session: u64| self.tabs.entries.iter().any(|tab| tab.session == session);
         match event {
@@ -461,8 +490,28 @@ impl Reader {
             } if open(view.session) => {
                 images::tint(&mut raster.bytes, self.chrome.page_colour);
                 if let Ok(image) = PageImage::new(raster) {
-                    for old in self.pages.insert(view, image) {
-                        old.release(window);
+                    let wanted = self
+                        .last_request
+                        .as_ref()
+                        .is_some_and(|(pending, _, _)| pending == &view)
+                        && self.image_key.as_ref() != Some(&view);
+                    if wanted {
+                        self.busy = false;
+                        if let Some(tab) = self.tabs.current_mut() {
+                            tab.error = None;
+                            if let Some(offset) = tab.restore_scroll.take() {
+                                tab.scroll.set_offset(offset);
+                            }
+                        }
+                        self.cache_current_page(window);
+                        self.image = Some(image);
+                        self.image_key = Some(view);
+                        self.last_request = None;
+                        self.reveal_match();
+                        self.reveal_anchor();
+                        self.request(window);
+                    } else {
+                        self.store_page(view, image, window);
                     }
                     cx.notify();
                 }
@@ -478,9 +527,7 @@ impl Reader {
     fn cache_current_page(&mut self, window: &mut Window) {
         if let Some(image) = self.image.take() {
             if let Some(key) = self.image_key.take() {
-                for old in self.pages.insert(key, image) {
-                    old.release(window);
-                }
+                self.store_page(key, image, window);
             } else {
                 image.release(window);
             }

@@ -3231,3 +3231,175 @@ fn citations_open_their_document_and_return_to_the_reading_place(cx: &mut TestAp
         })
     });
 }
+
+#[gpui::test]
+fn continuous_scroll_preserves_visible_retina_pages_without_eviction(cx: &mut TestAppContext) {
+    let (_sender, events) = async_channel::bounded(2);
+    let (reader, cx) = cx
+        .add_window_view(|window, cx| Reader::new(Vec::new(), Worker::idle(), events, window, cx));
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let big_raster = |width: f32| Raster {
+        bytes: vec![255; 2500 * 3500 * 4],
+        width: 2500,
+        height: 3500,
+        logical_width: width,
+        logical_height: width * 792.0 / 612.0,
+        zoom_percent: 100.0,
+    };
+    cx.update(|window, cx| {
+        reader.update(cx, |reader, cx| {
+            reader.open_paths(vec![root.join("tests/fixtures/reading.pdf")], window, cx);
+            let generation = reader.generation;
+            reader.receive(
+                Event::Metadata {
+                    generation,
+                    count: 6,
+                    sizes: Some(Arc::new(vec![(612.0, 792.0); 6])),
+                },
+                window,
+                cx,
+            );
+            reader.request(window);
+            let column = reader.tabs.current().unwrap().column.clone().unwrap();
+            let (_, viewport) = reader.viewport(window);
+            let split_offset = column::COLUMN_TOP + column.tops[2] - viewport * 0.6;
+            let tab = reader.tabs.current_mut().unwrap();
+            tab.scroll.set_offset(point(px(0.0), px(-split_offset)));
+            tab.follow_scroll = true;
+            reader.request(window);
+            let view = reader.last_request.as_ref().unwrap().0.clone();
+            let current_page = view.page;
+            assert_eq!(current_page, 1);
+            let generation = reader.generation;
+            let width = column.widths[current_page];
+            for page in [1usize, 0, 2, 3] {
+                reader.receive(
+                    Event::Page {
+                        generation,
+                        view: ViewKey {
+                            page,
+                            available_width: column.view_width(page),
+                            ..view.clone()
+                        },
+                        raster: big_raster(width),
+                    },
+                    window,
+                    cx,
+                );
+            }
+            let view_for = |page: usize| ViewKey {
+                page,
+                available_width: column.view_width(page),
+                ..view.clone()
+            };
+            assert_eq!(reader.image_key.as_ref(), Some(&view_for(1)));
+            assert!(
+                reader.pages.contains_key(&view_for(2)),
+                "visible page 2 was evicted by off-screen nearby prefetch"
+            );
+
+            let next_offset = column::COLUMN_TOP + column.tops[2] - viewport * 0.4;
+            let tab = reader.tabs.current_mut().unwrap();
+            tab.scroll.set_offset(point(px(0.0), px(-next_offset)));
+            tab.follow_scroll = true;
+            reader.request(window);
+            assert_eq!(reader.tabs.current().unwrap().page, 2);
+            assert_eq!(
+                reader.image_key.as_ref(),
+                Some(&view_for(2)),
+                "newly focused page 2 was evicted before display"
+            );
+            assert!(!reader.busy);
+            assert!(
+                reader.pages.contains_key(&view_for(1)),
+                "still-visible page 1 was evicted when focusing page 2"
+            );
+        })
+    });
+}
+
+#[gpui::test]
+fn stale_generation_page_for_current_view_promotes_immediately(cx: &mut TestAppContext) {
+    let (_sender, events) = async_channel::bounded(2);
+    let (reader, cx) = cx
+        .add_window_view(|window, cx| Reader::new(Vec::new(), Worker::idle(), events, window, cx));
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    cx.update(|window, cx| {
+        reader.update(cx, |reader, cx| {
+            reader.open_paths(vec![root.join("tests/fixtures/reading.pdf")], window, cx);
+            let generation = reader.generation;
+            reader.receive(
+                Event::Metadata {
+                    generation,
+                    count: 4,
+                    sizes: Some(Arc::new(vec![(612.0, 792.0); 4])),
+                },
+                window,
+                cx,
+            );
+            reader.request(window);
+            let old_generation = reader.generation;
+            reader.focus_page(1, window);
+            assert!(reader.busy);
+            assert!(reader.image.is_none());
+            let view = reader.last_request.as_ref().unwrap().0.clone();
+            assert_eq!(view.page, 1);
+            reader.receive(
+                Event::Page {
+                    generation: old_generation,
+                    view: view.clone(),
+                    raster: Raster {
+                        bytes: vec![255; 40 * 52 * 4],
+                        width: 40,
+                        height: 52,
+                        logical_width: 600.0,
+                        logical_height: 776.0,
+                        zoom_percent: 100.0,
+                    },
+                },
+                window,
+                cx,
+            );
+            assert_eq!(reader.image_key.as_ref(), Some(&view));
+            assert!(!reader.busy);
+        })
+    });
+}
+
+#[gpui::test]
+fn nearby_requests_prioritize_visible_pages_before_offscreen_prefetch(cx: &mut TestAppContext) {
+    let (_sender, events) = async_channel::bounded(2);
+    let (reader, cx) = cx
+        .add_window_view(|window, cx| Reader::new(Vec::new(), Worker::idle(), events, window, cx));
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    cx.update(|window, cx| {
+        reader.update(cx, |reader, cx| {
+            reader.open_paths(vec![root.join("tests/fixtures/reading.pdf")], window, cx);
+            let generation = reader.generation;
+            reader.receive(
+                Event::Metadata {
+                    generation,
+                    count: 6,
+                    sizes: Some(Arc::new(vec![(612.0, 792.0); 6])),
+                },
+                window,
+                cx,
+            );
+            reader.request(window);
+            let column = reader.tabs.current().unwrap().column.clone().unwrap();
+            let (_, viewport) = reader.viewport(window);
+            let split_offset = column::COLUMN_TOP + column.tops[2] - viewport * 0.6;
+            let tab = reader.tabs.current_mut().unwrap();
+            tab.scroll.set_offset(point(px(0.0), px(-split_offset)));
+            tab.follow_scroll = true;
+            reader.request(window);
+            let nearby = &reader.last_request.as_ref().unwrap().2;
+            let pos_visible = nearby.iter().position(|page| *page == 2).unwrap();
+            let pos_offscreen = nearby.iter().position(|page| *page == 0).unwrap();
+            assert!(
+                pos_visible < pos_offscreen,
+                "expected visible page 2 before offscreen page 0 in {nearby:?}"
+            );
+        })
+    });
+}

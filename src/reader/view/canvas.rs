@@ -114,10 +114,12 @@ impl Reader {
             .as_ref()
             .filter(|key| key.session == session && key.page == page)
             .and(self.image.as_ref());
-        let image = shown.or_else(|| {
-            self.pages
-                .find(|key| key.session == session && key.page == page)
-        })?;
+        let image = shown
+            .or_else(|| {
+                self.pages
+                    .find(|key| key.session == session && key.page == page)
+            })
+            .or_else(|| self.thumbnails.peek(&(session, page)))?;
         Some(
             img(image.image.clone())
                 .size_full()
@@ -140,6 +142,16 @@ impl Reader {
         let scale = (window.scale_factor() * 100.0).round() as u32;
         let (top, height) = self.viewport(window);
         let around = column.around(top, height);
+        for page in around.clone() {
+            let view = ViewKey {
+                session,
+                page,
+                available_width: column.view_width(page),
+                zoom,
+                scale,
+            };
+            self.pages.touch(&view);
+        }
         self.page_frames
             .borrow_mut()
             .retain(|page, _| around.contains(page));
